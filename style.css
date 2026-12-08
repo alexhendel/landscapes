@@ -46,6 +46,10 @@ header nav a:hover, .tags a:hover, [aria-current] { color: var(--fg) !important;
 
 .actions { position: absolute; right: clamp(18px, 4vw, 48px); bottom: 36px; display: flex; gap: 12px; }
 dialog .actions { position: fixed; }
+dialog .round { background: #0006; } /* no scrim behind them here, so they need their own backing */
+dialog [data-step] { position: fixed; top: 50%; translate: 0 -50%; }
+dialog [data-step="-1"] { left: clamp(18px, 4vw, 48px); }
+dialog [data-step="1"] { right: clamp(18px, 4vw, 48px); }
 .round {
   display: grid; place-items: center;
   width: 44px; height: 44px; border: 1px solid var(--dim); border-radius: 50%;
