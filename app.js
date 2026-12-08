@@ -62,7 +62,7 @@ function open(i) {
   img.src = src(p);
   img.alt = p.title || '';
   lightbox.querySelector('p').textContent = p.title || '';
-  lightbox.querySelector('a').href = src(p);
+  lightbox.querySelector('a[download]').href = src(p);
   if (!lightbox.open) lightbox.showModal();
 }
 
