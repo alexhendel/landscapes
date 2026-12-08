@@ -35,12 +35,12 @@ function feature() {
       if (shownAt) img.style.animationDelay = `0s, ${(shownAt - performance.now()) / 1000}s`;
       shownAt ??= performance.now();
       $('#stage').append(img); // fades in over whatever is there
+      // drop the covered layers once the 1.4s fade (style.css) is over; a timer, because
+      // "reduce motion" turns animations off and then no animationend event ever fires
+      setTimeout(() => { while (img.previousSibling) img.previousSibling.remove(); }, 1500);
       $('#hero-title').textContent = p.title || '';
       $('#hero-dl').href = src(p);
       $('#hero-tags').replaceChildren(...(p.tags || []).map((t) => tagLink(t)));
-    };
-    img.onanimationend = (e) => {
-      if (e.animationName === 'fade') while (img.previousSibling) img.previousSibling.remove();
     };
     img.src = url;
   };
@@ -49,6 +49,7 @@ function feature() {
 }
 
 function renderGallery(tag) {
+  if (!photos.some((p) => p.tags?.includes(tag))) tag = ''; // old link to a tag that no longer exists
   const tags = [...new Set(photos.flatMap((p) => p.tags || []))].sort();
   $('#tags').replaceChildren(tagLink('', 'All', !tag), ...tags.map((t) => tagLink(t, t, t === tag)));
 
@@ -74,7 +75,10 @@ function open(i) {
   current = (i + shown.length) % shown.length;
   const p = shown[current];
   const img = lightbox.querySelector('img');
-  img.src = src(p);
+  img.src = thumb(p); // shows at once; without it the previous photo stays up while the big file loads
+  const full = new Image();
+  full.onload = () => { if (lightbox.open && shown[current] === p) img.src = src(p); };
+  full.src = src(p);
   img.alt = p.title || '';
   lightbox.querySelector('p').textContent = p.title || '';
   lightbox.querySelector('a[download]').href = src(p);
@@ -84,6 +88,7 @@ function open(i) {
 function route(navigated) {
   const [view, tag] = location.hash.slice(1).split('/').map(decodeURIComponent);
   const gallery = view === 'gallery';
+  lightbox.close(); // browser Back must not leave a photo open over the new view
   const apply = () => {
     $('#featured').hidden = gallery;
     $('#gallery').hidden = !gallery;
@@ -96,7 +101,11 @@ function route(navigated) {
 }
 
 $('#shuffle').onclick = feature;
-lightbox.onclick = (e) => e.target.closest('a') || lightbox.close(); // download click must not close it
+lightbox.onclick = (e) => {
+  if (e.target.closest('a')) return; // download and GitHub buttons
+  const third = Math.floor((e.clientX / innerWidth) * 3); // touch screens have no arrow keys: sides step, middle closes
+  third === 1 ? lightbox.close() : open(current + third - 1);
+};
 addEventListener('hashchange', route);
 addEventListener('keydown', (e) => {
   if (!lightbox.open) return;
