@@ -103,6 +103,8 @@ function route(navigated) {
 $('#shuffle').onclick = feature;
 lightbox.onclick = (e) => {
   if (e.target.closest('a')) return; // download and GitHub buttons
+  const arrow = e.target.closest('[data-step]');
+  if (arrow) return open(current + Number(arrow.dataset.step));
   const third = Math.floor((e.clientX / innerWidth) * 3); // touch screens have no arrow keys: sides step, middle closes
   third === 1 ? lightbox.close() : open(current + third - 1);
 };
