@@ -23,18 +23,29 @@ function feature() {
   while (photos.length > 1 && p === featured);
   featured = p;
 
-  const img = new Image();
-  img.alt = p.title || '';
-  img.onload = () => {
-    $('#stage').append(img); // fades in over the previous one
-    $('#hero-title').textContent = p.title || '';
-    $('#hero-dl').href = src(p);
-    $('#hero-tags').replaceChildren(...(p.tags || []).map((t) => tagLink(t)));
+  // The small thumbnail goes up first so something shows quickly; the full file fades in over it.
+  let fullShown = false, shownAt;
+  const layer = (url, isFull) => {
+    const img = new Image();
+    img.alt = p.title || '';
+    img.onload = () => {
+      if (featured !== p || (fullShown && !isFull)) return; // shuffled away, or the full file won the race
+      fullShown = isFull;
+      // second layer joins the slow zoom where the first one is now, instead of restarting it
+      if (shownAt) img.style.animationDelay = `0s, ${(shownAt - performance.now()) / 1000}s`;
+      shownAt ??= performance.now();
+      $('#stage').append(img); // fades in over whatever is there
+      $('#hero-title').textContent = p.title || '';
+      $('#hero-dl').href = src(p);
+      $('#hero-tags').replaceChildren(...(p.tags || []).map((t) => tagLink(t)));
+    };
+    img.onanimationend = (e) => {
+      if (e.animationName === 'fade') while (img.previousSibling) img.previousSibling.remove();
+    };
+    img.src = url;
   };
-  img.onanimationend = (e) => {
-    if (e.animationName === 'fade') while (img.previousSibling) img.previousSibling.remove();
-  };
-  img.src = src(p);
+  layer(thumb(p), false);
+  layer(src(p), true);
 }
 
 function renderGallery(tag) {
