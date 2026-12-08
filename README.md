@@ -7,3 +7,9 @@ Static photo site, no build step.
 - Photos go in `public/images/`.
 - List them in `public/photos.json`: `{ "file": "name.jpg", "title": "optional", "tags": ["optional"] }`.
 - A photo only shows up if it is listed in `photos.json`.
+
+## License
+
+[MIT](LICENSE) © [alexhendel](https://github.com/alexhendel). You may use and change the code as long as the copyright notice stays with it.
+
+The license covers the site's code. The images in `public/images/` are game screenshots; the artwork in them belongs to the game's publisher and is not licensed here.
