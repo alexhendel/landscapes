@@ -1,5 +1,6 @@
 const $ = (s) => document.querySelector(s);
 const src = (p) => 'public/images/' + encodeURIComponent(p.file);
+const thumb = (p) => 'public/thumbs/' + encodeURIComponent(p.file); // made by make-thumbs.sh
 const lightbox = $('#lightbox');
 
 let photos = [];   // everything from photos.json
@@ -46,8 +47,11 @@ function renderGallery(tag) {
     const img = new Image();
     img.loading = 'lazy';
     img.alt = p.title || '';
-    img.onerror = () => btn.remove(); // listed in photos.json but file missing
-    img.src = src(p);
+    img.onerror = () => { // no thumbnail yet: use the full file; drop the tile if that is missing too
+      img.onerror = () => btn.remove();
+      img.src = src(p);
+    };
+    img.src = thumb(p);
     btn.style.setProperty('--i', Math.min(i, 12));
     btn.onclick = () => open(shown.indexOf(p));
     btn.append(img);
@@ -66,17 +70,18 @@ function open(i) {
   if (!lightbox.open) lightbox.showModal();
 }
 
-function route() {
+function route(navigated) {
   const [view, tag] = location.hash.slice(1).split('/').map(decodeURIComponent);
   const gallery = view === 'gallery';
-  transition(() => {
+  const apply = () => {
     $('#featured').hidden = gallery;
     $('#gallery').hidden = !gallery;
     for (const a of document.querySelectorAll('header nav a'))
       a.toggleAttribute('aria-current', a.dataset.view === (gallery ? 'gallery' : ''));
     if (gallery) renderGallery(tag);
     scrollTo(0, 0);
-  });
+  };
+  navigated ? transition(apply) : apply(); // no animation on first load
 }
 
 $('#shuffle').onclick = feature;
