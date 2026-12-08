@@ -1,0 +1,87 @@
+:root { --bg: #0a0a0b; --fg: #f2f0ec; --dim: #f2f0ec99; }
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 300 15px/1.5 "Avenir Next", "Helvetica Neue", system-ui, sans-serif;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 1px solid var(--fg); outline-offset: 3px; }
+
+/* shared small-caps look for all UI text, so the UI stays quiet */
+header, .tags { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; }
+
+header {
+  position: fixed; inset: 0 0 auto; z-index: 2;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px clamp(18px, 4vw, 48px);
+  background: linear-gradient(#000a, transparent);
+}
+.brand { font-weight: 500; }
+header nav { display: flex; gap: 28px; }
+header nav a, .tags a { color: var(--dim); transition: color .3s; }
+header nav a:hover, .tags a:hover, [aria-current] { color: var(--fg) !important; }
+
+/* featured */
+#featured { position: fixed; inset: 0; overflow: hidden; }
+#stage img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  animation: fade 1.4s ease both, drift 40s ease-out both;
+}
+@keyframes fade { from { opacity: 0; } }
+@keyframes drift { from { transform: scale(1.12); } }
+
+.caption {
+  position: absolute; inset: auto 0 0; padding: 120px clamp(18px, 4vw, 48px) 36px;
+  background: linear-gradient(transparent, #000b);
+}
+.caption h1 { font-weight: 200; font-size: clamp(28px, 5vw, 64px); letter-spacing: -.01em; line-height: 1.1; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.caption .tags { margin-top: 12px; }
+
+.actions { position: absolute; right: clamp(18px, 4vw, 48px); bottom: 36px; display: flex; gap: 12px; }
+dialog .actions { position: fixed; }
+.round {
+  display: grid; place-items: center;
+  width: 44px; height: 44px; border: 1px solid var(--dim); border-radius: 50%;
+  font-size: 18px; transition: transform .6s, border-color .3s;
+}
+.round:hover { border-color: var(--fg); }
+#shuffle:hover { transform: rotate(180deg); }
+
+/* gallery */
+#gallery { padding: 96px clamp(6px, 1vw, 12px) 12px; }
+#tags { padding: 0 clamp(12px, 3vw, 36px) 28px; }
+
+#grid { columns: 3 300px; column-gap: 6px; }
+#grid button {
+  display: block; width: 100%; margin-bottom: 6px; overflow: hidden;
+  transition: opacity .4s;
+  animation: rise .7s cubic-bezier(.2, .7, .2, 1) both;
+  animation-delay: calc(var(--i) * 45ms);
+}
+/* "auto 3/2" reserves space until the real ratio is known, so lazy loading works in columns */
+#grid img { display: block; width: 100%; aspect-ratio: auto 3 / 2; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+#grid button:hover img { transform: scale(1.04); }
+#grid:hover button:not(:hover) { opacity: .45; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+
+/* lightbox */
+dialog {
+  width: 100vw; height: 100vh; max-width: none; max-height: none;
+  border: 0; padding: 0; background: #000e; color: var(--fg); cursor: zoom-out;
+}
+dialog[open] { display: grid; place-items: center; animation: fade .3s; }
+dialog img { max-width: 100vw; max-height: 100vh; object-fit: contain; }
+dialog p { position: fixed; bottom: 18px; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--dim); }
+
+.error { padding: 40vh 24px; text-align: center; color: var(--dim); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::view-transition-group(*) { animation: none !important; transition: none !important; }
+}

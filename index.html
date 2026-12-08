@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Forever Landscapes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="#">Forever Landscapes</a>
+    <nav>
+      <a href="#" data-view="">Featured</a>
+      <a href="#gallery" data-view="gallery">Gallery</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="featured">
+      <div id="stage"></div>
+      <div class="caption">
+        <h1 id="hero-title"></h1>
+        <p id="hero-tags" class="tags"></p>
+      </div>
+      <div class="actions">
+        <a id="hero-dl" class="round" download aria-label="Download photo">↓</a>
+        <button id="shuffle" class="round" aria-label="Show another photo">↻</button>
+      </div>
+    </section>
+
+    <section id="gallery" hidden>
+      <nav id="tags" class="tags" aria-label="Filter by tag"></nav>
+      <div id="grid"></div>
+    </section>
+  </main>
+
+  <dialog id="lightbox" aria-label="Photo">
+    <img alt="">
+    <p></p>
+    <div class="actions"><a class="round" download aria-label="Download photo">↓</a></div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

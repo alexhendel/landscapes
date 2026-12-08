@@ -1,0 +1,105 @@
+const $ = (s) => document.querySelector(s);
+const src = (p) => 'public/images/' + encodeURIComponent(p.file);
+const lightbox = $('#lightbox');
+
+let photos = [];   // everything from photos.json
+let shown = [];    // what the gallery currently shows (after tag filter)
+let featured, current = 0;
+
+const transition = (fn) => (document.startViewTransition ? document.startViewTransition(fn) : fn());
+
+function tagLink(tag, label = tag, active = false) {
+  const a = document.createElement('a');
+  a.href = tag ? '#gallery/' + encodeURIComponent(tag) : '#gallery';
+  a.textContent = label;
+  if (active) a.setAttribute('aria-current', 'true');
+  return a;
+}
+
+function feature() {
+  let p;
+  do p = photos[Math.floor(Math.random() * photos.length)];
+  while (photos.length > 1 && p === featured);
+  featured = p;
+
+  const img = new Image();
+  img.alt = p.title || '';
+  img.onload = () => {
+    $('#stage').append(img); // fades in over the previous one
+    $('#hero-title').textContent = p.title || '';
+    $('#hero-dl').href = src(p);
+    $('#hero-tags').replaceChildren(...(p.tags || []).map((t) => tagLink(t)));
+  };
+  img.onanimationend = (e) => {
+    if (e.animationName === 'fade') while (img.previousSibling) img.previousSibling.remove();
+  };
+  img.src = src(p);
+}
+
+function renderGallery(tag) {
+  const tags = [...new Set(photos.flatMap((p) => p.tags || []))].sort();
+  $('#tags').replaceChildren(tagLink('', 'All', !tag), ...tags.map((t) => tagLink(t, t, t === tag)));
+
+  shown = tag ? photos.filter((p) => p.tags?.includes(tag)) : photos;
+  $('#grid').replaceChildren(...shown.map((p, i) => {
+    const btn = document.createElement('button');
+    const img = new Image();
+    img.loading = 'lazy';
+    img.alt = p.title || '';
+    img.onerror = () => btn.remove(); // listed in photos.json but file missing
+    img.src = src(p);
+    btn.style.setProperty('--i', Math.min(i, 12));
+    btn.onclick = () => open(shown.indexOf(p));
+    btn.append(img);
+    return btn;
+  }));
+}
+
+function open(i) {
+  current = (i + shown.length) % shown.length;
+  const p = shown[current];
+  const img = lightbox.querySelector('img');
+  img.src = src(p);
+  img.alt = p.title || '';
+  lightbox.querySelector('p').textContent = p.title || '';
+  lightbox.querySelector('a').href = src(p);
+  if (!lightbox.open) lightbox.showModal();
+}
+
+function route() {
+  const [view, tag] = location.hash.slice(1).split('/').map(decodeURIComponent);
+  const gallery = view === 'gallery';
+  transition(() => {
+    $('#featured').hidden = gallery;
+    $('#gallery').hidden = !gallery;
+    for (const a of document.querySelectorAll('header nav a'))
+      a.toggleAttribute('aria-current', a.dataset.view === (gallery ? 'gallery' : ''));
+    if (gallery) renderGallery(tag);
+    scrollTo(0, 0);
+  });
+}
+
+$('#shuffle').onclick = feature;
+lightbox.onclick = (e) => e.target.closest('a') || lightbox.close(); // download click must not close it
+addEventListener('hashchange', route);
+addEventListener('keydown', (e) => {
+  if (!lightbox.open) return;
+  if (e.key === 'ArrowRight') open(current + 1);
+  if (e.key === 'ArrowLeft') open(current - 1);
+});
+
+fetch('public/photos.json')
+  .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+  .then((data) => {
+    if (!Array.isArray(data) || !data.length) throw 'no photos listed';
+    photos = data;
+    feature();
+    route();
+  })
+  .catch((e) => {
+    $('main').innerHTML = '<p class="error"></p>';
+    // browsers block fetch() on file:// pages, so the site must come from a web server
+    $('.error').textContent = location.protocol === 'file:'
+      ? 'Open this site through a local server: run "python3 -m http.server 8000" in the project folder, then visit http://localhost:8000'
+      : `Could not load public/photos.json (${e})`;
+  });
